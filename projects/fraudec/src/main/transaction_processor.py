@@ -38,41 +38,42 @@ def calculate_statistics(
         "international_count": international_count,
     }
 
-def calculate_risk_score(transaction: Transaction) -> float:
+def calculate_risk_score(transaction: Transaction) -> decimal.Decimal:
     """
     Calculates a risk score for a transaction based on its attributes.
     """
 
-    risk_score = 0.0
+    risk_score = decimal.Decimal("0.0")
 
-    if transaction.amount > 5_000:
-        risk_score += 0.10
+    if transaction.amount > decimal.Decimal("5000"):
+        risk_score += decimal.Decimal("0.10")
 
-    if transaction.amount > 10_000:
-        risk_score += 0.40
+    if transaction.amount > decimal.Decimal("10000"):
+        risk_score += decimal.Decimal("0.40")
 
     if transaction.is_international:
-        risk_score += 0.30
+        risk_score += decimal.Decimal("0.30")
 
     if transaction.transaction_type == "WITHDRAWAL":
-        risk_score += 0.20
+        risk_score += decimal.Decimal("0.20")
 
-    return min(risk_score, 1.0)
+    return min(risk_score, decimal.Decimal("1.00"))
 
 def evaluate_transaction(
     transaction: Transaction,
-    threshold: float = 0.40
+    threshold: decimal.Decimal = decimal.Decimal("0.40")
 ) -> bool:
     return calculate_risk_score(transaction) >= threshold
 
 def process_transactions(
-    transactions: List[Transaction]
+    transactions: List[Transaction],
+    threshold: decimal.Decimal = decimal.Decimal("0.40")
 ) -> List[str]:
 
     suspicious_transactions = []
 
     for transaction in transactions:
-        if evaluate_transaction(transaction):
+        if evaluate_transaction(transaction, threshold):
             suspicious_transactions.append(
                 transaction.transaction_id
             )

@@ -86,6 +86,14 @@ def test_process_transactions_does_not_flag_transactions_at_thresholds():
 
     assert process_transactions(transactions) == []
 
+def test_process_transactions_does_not_flag_transactions_at_configurable_thresholds():
+    transactions = [
+        make_transaction("TX001", decimal.Decimal("10000")),
+        make_transaction("TX002", decimal.Decimal("5000"), is_international=True),
+    ]
+
+    assert process_transactions(transactions, threshold=decimal.Decimal("0.50")) == []
+
 
 def test_process_transactions_flags_transaction_meeting_multiple_risk_conditions_once():
     transaction = make_transaction("TX001", decimal.Decimal("12000"), is_international=True)
@@ -116,35 +124,35 @@ def test_withdrawal_adds_twenty_percent_risk():
 
     transaction.transaction_type = "WITHDRAWAL"
 
-    assert calculate_risk_score(transaction) == 0.20
+    assert calculate_risk_score(transaction) == decimal.Decimal("0.20")
 
 def test_normal_transaction():
     transaction = make_transaction("TX001", decimal.Decimal("100"))    
 
-    assert calculate_risk_score(transaction) == 0.00
+    assert calculate_risk_score(transaction) == decimal.Decimal("0.00")
 
 def test_high_amount_transaction():
     transaction = make_transaction("TX001", decimal.Decimal("6000"))    
 
-    assert calculate_risk_score(transaction) == 0.10
+    assert calculate_risk_score(transaction) == decimal.Decimal("0.10")
 
 def test_international_transaction():
     transaction = make_transaction("TX001", decimal.Decimal("100"), is_international=True)    
 
-    assert calculate_risk_score(transaction) == 0.30
+    assert calculate_risk_score(transaction) == decimal.Decimal("0.30")
 
 def test_withdrawal_transaction():
     transaction = make_transaction("TX001", decimal.Decimal("100"))    
     transaction.transaction_type = "WITHDRAWAL"
-    assert calculate_risk_score(transaction) == 0.20
+    assert calculate_risk_score(transaction) == decimal.Decimal("0.20")
 
 def test_very_high_amount_transaction():
     transaction = make_transaction("TX001", decimal.Decimal("12000"))    
 
-    assert calculate_risk_score(transaction) == 0.50   
+    assert calculate_risk_score(transaction) == decimal.Decimal("0.50")   
 
 def test_all_conditions_transaction():
     transaction = make_transaction("TX001", decimal.Decimal("12000"), is_international=True)
     transaction.transaction_type = "WITHDRAWAL"
 
-    assert calculate_risk_score(transaction) == 1.00   
+    assert calculate_risk_score(transaction) == decimal.Decimal("1.00")   
