@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 import datetime
 import decimal
-from typing import List
+from typing import Iterable, List
 
 
 @dataclass
@@ -16,16 +16,19 @@ class Transaction:
     timestamp: datetime.datetime
 
 
-def calculate_statistics(transactions):
+def calculate_statistics(
+    transactions: Iterable[Transaction]
+) -> dict[str, object]:
     """
     Calculates statistics for a list of transactions.
     """
 
+    transactions = list(transactions)
     total_volume = sum(t.amount for t in transactions)
-    average_amount = total_volume / len(transactions) if transactions else 0
-    max_amount = max(t.amount for t in transactions) if transactions else 0    
-    international_count = sum(1 for t in transactions if t.is_international)
     total_transactions = len(transactions)
+    average_amount = total_volume / total_transactions if total_transactions else decimal.Decimal("0")
+    max_amount = max((t.amount for t in transactions), default=decimal.Decimal("0"))
+    international_count = sum(1 for t in transactions if t.is_international)
 
     return {
         "total_volume": total_volume,
@@ -56,19 +59,11 @@ def calculate_risk_score(transaction: Transaction) -> float:
 
     return min(risk_score, 1.0)
 
-def evaluate_transaction(transaction: Transaction) -> bool:
-    """
-    Returns True when a transaction requires further investigation.
-    """
-
-    if transaction.amount > 10_000:
-        return True
-
-    if transaction.is_international and transaction.amount > 5_000:
-        return True
-
-    return False
-
+def evaluate_transaction(
+    transaction: Transaction,
+    threshold: float = 0.40
+) -> bool:
+    return calculate_risk_score(transaction) >= threshold
 
 def process_transactions(
     transactions: List[Transaction]
